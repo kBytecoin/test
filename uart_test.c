@@ -20,6 +20,24 @@ void HAL_UartSetParty(UART* UART, uint8_t Party);//设置校验位大小无/奇/
 int HAL_UartReceive(UART* UART, int* data, uint32_t recvLen, uint16_t timeOut);//接收，返回接收长度
 void HAL_UartTransmit(UART* UART, int* data, uint32_t recvLen, uint16_t timeOut);//发送
 
+uint8_t Calculate_crc8(const uint8_t *data, const uint32_t len) 
+{
+    const U8 crc8 = 0x07;
+    U8 crc = 0x00;
+    for (U32 i = 0; i < len; i++) {
+        crc ^= data[i];
+        for (U8 j = 0; j < 8; j++) {
+            if (crc & 0x80) {
+                crc <<= 1;
+                crc ^= crc8;
+            } else {
+                crc <<= 1;
+            }
+        }
+    }
+    return crc;
+}
+
 /*test不同波特率、不匹配波特率和修正*/
 sint32 hal_uart_set_baud_test(void *para)
 {
@@ -77,25 +95,6 @@ sint32 hal_uart_flow_test(void *para)
 
 
 /*test数据位、校验位、停止位不匹配*/
-uint8_t Calculate_crc8(const uint8_t *data, const uint32_t len) 
-{
-    const U8 crc8 = 0x07;
-    U8 crc = 0x00;
-    for (U32 i = 0; i < len; i++) {
-        crc ^= data[i];
-        for (U8 j = 0; j < 8; j++) {
-            if (crc & 0x80) {
-                crc <<= 1;
-                crc ^= crc8;
-            } else {
-                crc <<= 1;
-            }
-        }
-    }
-    return crc;
-}
-
-//测试函数
 sint32 hal_uart_Match_test(void *para)
 {
     U32 baud = 115200; 
